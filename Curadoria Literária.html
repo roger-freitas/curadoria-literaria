@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curadoria Literária | Política, História, Filosofia & Religião</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Playfair Display (Editorial Serif) & Inter (Clean Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons para ícones clássicos e refinados -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Configuração de Cores e Fontes Customizadas no Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#FAF8F5',
+                        paperDark: '#F2EEE7',
+                        ink: '#1E1B18',
+                        inkMuted: '#57534E',
+                        amberClassic: '#B45309',
+                        amberLight: '#FEF3C7',
+                        burgundy: '#7F1D1D',
+                        burgundyLight: '#FEE2E2',
+                        borderWarm: '#E6E0D6'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos customizados para estética editorial e animação de livro */
+        body {
+            background-color: #FAF8F5;
+            color: #1E1B18;
+            font-family: 'Inter', sans-serif;
+            background-image: radial-gradient(#E6E0D6 0.6px, transparent 0.6px);
+            background-size: 24px 24px;
+        }
+
+        .editorial-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E6E0D6;
+            box-shadow: 0 10px 30px -10px rgba(30, 27, 24, 0.06);
+        }
+
+        /* Estilização realista de capa de livro em CSS puro */
+        .book-cover {
+            position: relative;
+            box-shadow: 
+                -6px 6px 15px rgba(0, 0, 0, 0.25),
+                inset 4px 0 8px rgba(255, 255, 255, 0.2),
+                inset -2px 0 5px rgba(0, 0, 0, 0.3);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .book-cover:hover {
+            transform: translateY(-4px) rotateY(-4deg);
+        }
+
+        /* Vinco lateral da lombada do livro */
+        .book-spine-crease {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 12px;
+            width: 2px;
+            background: linear-gradient(to right, rgba(0,0,0,0.35), rgba(255,255,255,0.25), rgba(0,0,0,0.15));
+        }
+
+        /* Animações suaves de transição entre telas */
+        .fade-in {
+            animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Animação de páginas folheando no loading */
+        @keyframes pulseBook {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(1.06); opacity: 1; }
+        }
+        .animate-book-loading {
+            animation: pulseBook 1.4s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amberClassic selection:text-white">
+
+    <!-- Cabeçalho Discreto e Editorial -->
+    <header class="w-full border-b border-borderWarm bg-paper/90 backdrop-blur-sm sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Marca / Logo -->
+            <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-9 h-9 rounded-lg bg-ink text-paper flex items-center justify-center shadow-sm group-hover:bg-burgundy transition-colors">
+                    <i class="ph-fill ph-book-open-text text-xl text-amber-400"></i>
+                </div>
+                <div>
+                    <span class="font-serif font-bold text-lg tracking-tight text-ink block leading-none">Acervo & Pensamento</span>
+                    <span class="text-[11px] uppercase tracking-widest text-inkMuted font-medium">Livraria & Curadoria</span>
+                </div>
+            </button>
+
+            <!-- Botão para o Dono da Livraria gerenciar o acervo -->
+            <div class="flex items-center gap-2">
+                <button onclick="openCatalogModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-ink bg-paperDark hover:bg-borderWarm/80 border border-borderWarm transition-all">
+                    <i class="ph ph-books text-base text-amberClassic"></i>
+                    <span>Gerenciar Catálogo</span>
+                    <span id="catalog-count-badge" class="ml-1 px-1.5 py-0.5 text-[11px] font-semibold bg-ink text-paper rounded-full">28</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Área Principal Dinâmica -->
+    <main class="flex-grow flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
+        <div class="w-full max-w-4xl">
+
+            <!-- ========================================== -->
+            <!-- 1. TELA INICIAL (HERO SECTION)             -->
+            <!-- ========================================== -->
+            <section id="view-home" class="fade-in text-center max-w-2xl mx-auto py-4 sm:py-8">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-paperDark border border-borderWarm text-amberClassic text-xs font-semibold uppercase tracking-widest mb-6">
+                    <i class="ph-fill ph-sparkle"></i>
+                    <span>Curadoria Personalizada</span>
+                </div>
+
+                <h1 class="font-serif text-3xl sm:text-5xl font-bold text-ink leading-tight mb-5">
+                    Toda grande jornada intelectual começa com a <span class="italic text-burgundy">pergunta certa</span>.
+                </h1>
+
+                <p class="text-inkMuted text-base sm:text-lg leading-relaxed mb-8 font-normal">
+                    Responda a 5 perguntas breves sobre seus interesses e momento atual. Nossa curadoria cruzará seu perfil com nosso acervo de <strong>16 áreas do conhecimento e literatura</strong> para indicar a leitura ideal para você.
+                </p>
+
+                <!-- Pilares do Acervo (Destaques + Amplitude de 16 Áreas) -->
+                <div class="flex flex-wrap items-center justify-center gap-2 mb-9 max-w-xl mx-auto">
+                    <span class="px-3 py-1.5 rounded-lg bg-white/90 border border-borderWarm text-xs font-medium text-ink flex items-center gap-1.5"><i class="ph-duotone ph-bank text-burgundy"></i>Política</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-white/90 border border-borderWarm text-xs font-medium text-ink flex items-center gap-1.5"><i class="ph-duotone ph-scroll text-amberClassic"></i>História</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-white/90 border border-borderWarm text-xs font-medium text-ink flex items-center gap-1.5"><i class="ph-duotone ph-lightbulb text-ink"></i>Filosofia</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-white/90 border border-borderWarm text-xs font-medium text-ink flex items-center gap-1.5"><i class="ph-duotone ph-sun-horizon text-amberClassic"></i>Religião</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-white/90 border border-borderWarm text-xs font-medium text-ink flex items-center gap-1.5"><i class="ph-duotone ph-users-three text-burgundy"></i>Sociologia</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-white/90 border border-borderWarm text-xs font-medium text-ink flex items-center gap-1.5"><i class="ph-duotone ph-scales text-ink"></i>Direito</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-white/90 border border-borderWarm text-xs font-medium text-ink flex items-center gap-1.5"><i class="ph-duotone ph-chalkboard-teacher text-amberClassic"></i>Pedagogia</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-white/90 border border-borderWarm text-xs font-medium text-ink flex items-center gap-1.5"><i class="ph-duotone ph-book-bookmark text-burgundy"></i>Literatura & Romance</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-white/90 border border-borderWarm text-xs font-medium text-ink flex items-center gap-1.5"><i class="ph-duotone ph-feather text-amberClassic"></i>Poesia</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-white/90 border border-borderWarm text-xs font-medium text-ink flex items-center gap-1.5"><i class="ph-duotone ph-brain text-ink"></i>Psicologia & Saúde</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-white/90 border border-borderWarm text-xs font-medium text-ink flex items-center gap-1.5"><i class="ph-duotone ph-compass text-amberClassic"></i>Auto-Ajuda</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-white/90 border border-borderWarm text-xs font-medium text-ink flex items-center gap-1.5"><i class="ph-duotone ph-user-circle text-burgundy"></i>Biografia</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-white/90 border border-borderWarm text-xs font-medium text-ink flex items-center gap-1.5"><i class="ph-duotone ph-palette text-amberClassic"></i>Artes & HQ's</span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button onclick="startQuiz()" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-ink hover:bg-burgundy text-paper font-medium text-base shadow-lg shadow-ink/15 transition-all flex items-center justify-center gap-3 group">
+                        <span>Iniciar Descoberta Literária</span>
+                        <i class="ph-bold ph-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+                <p class="mt-4 text-xs text-inkMuted">Leva menos de 1 minuto • Obras selecionadas a dedo</p>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 2. FORMULÁRIO INTERATIVO (QUIZ 5 ETAPAS)   -->
+            <!-- ========================================== -->
+            <section id="view-quiz" class="hidden fade-in max-w-3xl mx-auto">
+                <div class="editorial-card rounded-2xl p-6 sm:p-10">
+                    <!-- Barra de Progresso e Navegação Superior -->
+                    <div class="mb-7">
+                        <div class="flex items-center justify-between text-xs font-medium text-inkMuted mb-2.5">
+                            <button id="btn-prev-step" onclick="prevQuestion()" class="inline-flex items-center gap-1.5 hover:text-ink transition-colors py-1">
+                                <i class="ph-bold ph-arrow-left"></i>
+                                <span>Voltar</span>
+                            </button>
+                            <span id="quiz-step-label" class="uppercase tracking-wider font-semibold text-amberClassic">Pergunta 1 de 5</span>
+                        </div>
+                        <div class="w-full h-2 bg-paperDark rounded-full overflow-hidden">
+                            <div id="quiz-progress-bar" class="h-full bg-burgundy transition-all duration-500 ease-out rounded-full" style="width: 20%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Título e Subtítulo da Pergunta -->
+                    <div class="mb-6">
+                        <h2 id="question-title" class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-snug mb-2">
+                            Qual tema mais desperta o seu interesse no momento?
+                        </h2>
+                        <p id="question-subtitle" class="text-sm text-inkMuted">
+                            Escolha a área principal que você gostaria de explorar nesta leitura.
+                        </p>
+                    </div>
+
+                    <!-- Opções de Resposta -->
+                    <div id="options-container" class="space-y-3">
+                        <!-- Renderizado dinamicamente via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 2.5 TELA DE TRANSIÇÃO ("CONSULTANDO...")   -->
+            <!-- ========================================== -->
+            <section id="view-loading" class="hidden fade-in text-center max-w-md mx-auto py-16">
+                <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-paperDark border border-borderWarm flex items-center justify-center animate-book-loading shadow-inner">
+                    <i class="ph-duotone ph-books text-4xl text-burgundy"></i>
+                </div>
+                <h3 class="font-serif text-2xl font-bold text-ink mb-2">Consultando nossa biblioteca...</h3>
+                <p class="text-sm text-inkMuted">Analisando tema, profundidade, época e ritmo para encontrar o exemplar ideal no acervo.</p>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 3. TELA DE RESULTADO E RECOMENDAÇÃO        -->
+            <!-- ========================================== -->
+            <section id="view-result" class="hidden fade-in">
+                <div class="text-center mb-6">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amberLight text-amberClassic text-xs font-semibold uppercase tracking-wider">
+                        <i class="ph-fill ph-seal-check"></i>
+                        Recomendação da Nossa Curadoria
+                    </span>
+                </div>
+
+                <!-- Card Principal do Livro Recomendado -->
+                <div class="editorial-card rounded-2xl p-6 sm:p-10 mb-8">
+                    <div class="flex flex-col md:flex-row gap-8 items-center md:items-start">
+                        
+                        <!-- Capa Estilizada em CSS -->
+                        <div class="flex-shrink-0">
+                            <div id="result-book-cover" class="book-cover w-44 sm:w-52 h-64 sm:h-72 rounded-r-lg rounded-l-sm p-5 flex flex-col justify-between text-white select-none bg-burgundy">
+                                <div class="book-spine-crease"></div>
+                                <div class="pl-2">
+                                    <span id="cover-category" class="text-[10px] uppercase tracking-widest opacity-80 block mb-2 font-medium">Política</span>
+                                    <h4 id="cover-title" class="font-serif text-lg sm:text-xl font-bold leading-snug line-clamp-4">O Príncipe</h4>
+                                </div>
+                                <div class="pl-2 border-t border-white/20 pt-3">
+                                    <p id="cover-author" class="text-xs font-medium opacity-90 truncate">Nicolau Maquiavel</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Detalhes e Justificativa Personalizada -->
+                        <div class="flex-grow text-center md:text-left">
+                            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-3">
+                                <span id="result-category-badge" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-paperDark text-ink border border-borderWarm">
+                                    Política e Sociedade
+                                </span>
+                                <span id="result-pages-badge" class="px-2.5 py-1 rounded-md text-xs font-medium text-inkMuted bg-paper border border-borderWarm">
+                                    <i class="ph ph-book-open mr-1"></i>176 páginas
+                                </span>
+                                <span id="result-era-badge" class="px-2.5 py-1 rounded-md text-xs font-medium text-inkMuted bg-paper border border-borderWarm">
+                                    Era Moderna
+                                </span>
+                                <span id="result-price-badge" class="hidden px-2.5 py-1 rounded-md text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200">
+                                    R$ 0,00
+                                </span>
+                            </div>
+
+                            <h2 id="result-title" class="font-serif text-3xl sm:text-4xl font-bold text-ink mb-1">
+                                O Príncipe
+                            </h2>
+                            <p id="result-author" class="text-base sm:text-lg text-amberClassic font-medium mb-5">
+                                por Nicolau Maquiavel
+                            </p>
+
+                            <!-- Box: Por que este livro combina com você -->
+                            <div class="bg-paper border-l-4 border-amberClassic rounded-r-xl p-4 mb-5 text-left">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-ink mb-1 flex items-center gap-1.5">
+                                    <i class="ph-fill ph-sparkle text-amberClassic"></i>
+                                    Por que este livro combina com você
+                                </h4>
+                                <p id="result-match-reason" class="text-sm text-ink leading-relaxed">
+                                    Selecionamos esta obra porque você busca compreender os bastidores do poder através de uma leitura direta e clássica.
+                                </p>
+                            </div>
+
+                            <!-- Sinopse -->
+                            <div class="mb-7 text-left">
+                                <h4 class="text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1.5">Sobre a obra</h4>
+                                <p id="result-synopsis" class="text-sm sm:text-base text-inkMuted leading-relaxed">
+                                    Um dos tratados políticos mais influentes da história...
+                                </p>
+                            </div>
+
+                            <!-- Botões de Ação -->
+                            <div class="flex flex-col sm:flex-row items-center gap-3">
+                                <button onclick="openOrderModal()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-burgundy hover:bg-ink text-white font-medium text-sm sm:text-base shadow-md transition-all flex items-center justify-center gap-2">
+                                    <i class="ph-fill ph-whatsapp-logo text-xl"></i>
+                                    <span>Garantir este exemplar</span>
+                                </button>
+                                
+                                <button onclick="toggleAlternatives()" id="btn-toggle-alternatives" class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-paperDark hover:bg-borderWarm text-ink font-medium text-sm border border-borderWarm transition-all flex items-center justify-center gap-2">
+                                    <i class="ph ph-books text-lg"></i>
+                                    <span>Ver outras opções compatíveis</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção Expansível: Outras 2 Opções Compatíveis -->
+                <div id="alternatives-section" class="hidden fade-in mb-8">
+                    <h3 class="font-serif text-xl font-bold text-ink mb-4 flex items-center gap-2">
+                        <i class="ph-duotone ph-bookmark-simple text-amberClassic"></i>
+                        Outras obras do acervo alinhadas ao seu perfil
+                    </h3>
+                    <div id="alternatives-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+
+                <!-- Botão Refazer Teste -->
+                <div class="text-center">
+                    <button onclick="resetQuiz()" class="inline-flex items-center gap-2 text-sm font-medium text-inkMuted hover:text-ink underline underline-offset-4 py-2">
+                        <i class="ph ph-arrow-counter-clockwise"></i>
+                        <span>Refazer o teste com outras preferências</span>
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Rodapé Minimalista -->
+    <footer class="w-full border-t border-borderWarm py-6 text-center text-xs text-inkMuted">
+        <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>© 2026 Acervo & Pensamento • Protótipo de Curadoria Literária</p>
+            <p>16 Áreas • Humanidades, Literatura, Ciências & Artes</p>
+        </div>
+    </footer>
+
+    <!-- ============================================================ -->
+    <!-- MODAL 1: SIMULAÇÃO DE COMPRA / WHATSAPP ("GARANTIR EXEMPLAR") -->
+    <!-- ============================================================ -->
+    <div id="order-modal" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-paper border border-borderWarm rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">
+                    <i class="ph-fill ph-check-circle"></i> Disponível em Estoque
+                </span>
+                <button onclick="closeOrderModal()" class="p-1.5 rounded-lg text-inkMuted hover:text-ink hover:bg-paperDark">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <h3 class="font-serif text-2xl font-bold text-ink mb-2">Reservar Exemplar</h3>
+            <p class="text-sm text-inkMuted mb-4">
+                No site final, este botão redirecionará o cliente diretamente para o seu WhatsApp ou checkout com a mensagem abaixo já preenchida:
+            </p>
+
+            <div class="bg-white border border-borderWarm rounded-xl p-4 mb-5">
+                <p id="whatsapp-preview-text" class="text-sm text-ink italic leading-relaxed">
+                    "Olá! Fiz o teste de curadoria no site e recebi a recomendação do livro..."
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <a id="whatsapp-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden flex-1 px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-sm flex items-center justify-center gap-2 transition-colors">
+                    <i class="ph-fill ph-whatsapp-logo text-lg"></i>
+                    <span>Abrir no WhatsApp</span>
+                </a>
+                <button onclick="copyOrderMessage()" class="flex-1 px-4 py-3 rounded-xl bg-ink hover:bg-burgundy text-white font-medium text-sm flex items-center justify-center gap-2 transition-colors">
+                    <i class="ph ph-copy text-lg"></i>
+                    <span id="copy-btn-label">Copiar Mensagem</span>
+                </button>
+                <button onclick="closeOrderModal()" class="px-4 py-3 rounded-xl bg-paperDark hover:bg-borderWarm text-ink font-medium text-sm transition-colors">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- MODAL 2: BANCO DE DADOS & GERENCIADOR DO CATÁLOGO            -->
+    <!-- ============================================================ -->
+    <div id="catalog-modal" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-paper border border-borderWarm rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl fade-in">
+            
+            <!-- Cabeçalho do Modal com Status do Banco na Nuvem e Cadeado Admin -->
+            <div class="px-5 sm:px-6 py-4 border-b border-borderWarm flex flex-wrap items-center justify-between gap-3 bg-white rounded-t-2xl">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h3 class="font-serif text-xl sm:text-2xl font-bold text-ink">Banco de Dados do Acervo</h3>
+                        <span id="db-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amberLight text-amberClassic border border-amberClassic/20">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amberClassic animate-pulse"></span>
+                            Conectando...
+                        </span>
+                    </div>
+                    <p class="text-xs text-inkMuted mt-0.5">Alterações salvas automaticamente na nuvem em tempo real para todos os visitantes.</p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Botão de Cadeado / PIN Admin -->
+                    <button id="btn-admin-lock" onclick="toggleAdminLockModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-paperDark hover:bg-borderWarm text-ink border border-borderWarm transition-colors" title="Proteger edição com PIN">
+                        <i id="admin-lock-icon" class="ph-fill ph-lock-open text-emerald-700"></i>
+                        <span id="admin-lock-label">Edição Liberada</span>
+                    </button>
+
+                    <button onclick="closeCatalogModal()" class="p-2 rounded-lg text-inkMuted hover:text-ink hover:bg-paperDark">
+                        <i class="ph-bold ph-x text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Painel Rápido de Configuração de PIN (Oculto por padrão) -->
+            <div id="pin-config-bar" class="hidden bg-paperDark border-b border-borderWarm px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="text-xs text-ink">
+                    <strong id="pin-bar-title">Proteger Edição com PIN de Administrador:</strong>
+                    <span id="pin-bar-desc" class="text-inkMuted block sm:inline sm:ml-1">Defina uma senha numérica para que apenas você possa adicionar, editar ou excluir livros.</span>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <input type="password" id="admin-pin-input" maxlength="8" placeholder="Ex: 1234" class="w-28 px-3 py-1.5 rounded-lg bg-white border border-borderWarm text-xs text-ink focus:outline-none focus:border-amberClassic">
+                    <button id="btn-pin-confirm" onclick="handlePinAction()" class="px-3.5 py-1.5 rounded-lg bg-ink hover:bg-burgundy text-white text-xs font-medium transition-colors whitespace-nowrap">
+                        Ativar PIN
+                    </button>
+                    <button onclick="document.getElementById('pin-config-bar').classList.add('hidden')" class="p-1.5 text-inkMuted hover:text-ink">
+                        <i class="ph-bold ph-x text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Corpo Rolável do Modal -->
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-grow">
+                
+                <!-- Aviso quando o catálogo está bloqueado por PIN -->
+                <div id="locked-catalog-banner" class="hidden bg-amberLight/70 border border-amberClassic/30 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <i class="ph-fill ph-lock-key text-2xl text-amberClassic"></i>
+                        <div>
+                            <label class="block text-xs font-semibold text-ink mb-1">Área Temática *</label>
+                            <select id="new-category" class="w-full px-3.5 py-2 rounded-lg bg-paper border border-borderWarm text-sm focus:outline-none focus:border-amberClassic">
+                                <option value="politica">Política</option>
+                                <option value="historia">História</option>
+                                <option value="filosofia">Filosofia</option>
+                                <option value="religiao">Religião</option>
+                                <option value="sociologia">Sociologia</option>
+                                <option value="direito">Direito</option>
+                                <option value="pedagogia">Pedagogia</option>
+                                <option value="literatura">Literatura</option>
+                                <option value="romance">Romance</option>
+                                <option value="poesia">Poesia</option>
+                                <option value="saude">Saúde</option>
+                                <option value="psicologia">Psicologia</option>
+                                <option value="auto-ajuda">Auto-Ajuda</option>
+                                <option value="biografia">Biografia</option>
+                                <option value="artes">Artes</option>
+                                <option value="hqs">HQ's</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-ink mb-1">Nº de Páginas *</label>
+                                <input type="number" id="new-pages" required min="1" max="3000" value="250" class="w-full px-3.5 py-2 rounded-lg bg-paper border border-borderWarm text-sm focus:outline-none focus:border-amberClassic">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-ink mb-1">Preço (Opcional)</label>
+                                <input type="text" id="new-price" placeholder="Ex: R$ 54,90" class="w-full px-3.5 py-2 rounded-lg bg-paper border border-borderWarm text-sm focus:outline-none focus:border-amberClassic">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <label class="block text-xs font-semibold text-ink">Estilo / Profundidade</label>
+                                <span id="badge-ai-style" class="hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amberLight text-amberClassic border border-amberClassic/30">
+                                    <i class="ph-fill ph-users-three"></i> Preenchido pela opinião dos leitores
+                                </span>
+                            </div>
+                            <select id="new-style" onchange="clearFieldAiHighlight('new-style', 'badge-ai-style')" class="w-full px-3.5 py-2 rounded-lg bg-paper border border-borderWarm text-sm focus:outline-none focus:border-amberClassic transition-all">
+                                <option value="introducao">Introdução acessível e envolvente</option>
+                                <option value="analise">Análise detalhada e aprofundada</option>
+                                <option value="tratado">Obra clássica, densa e marcante</option>
+                                <option value="contemporaneo">Reflexão prática e aplicável à vida</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <label class="block text-xs font-semibold text-ink">Época / Recorte</label>
+                                <span id="badge-ai-era" class="hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amberLight text-amberClassic border border-amberClassic/30">
+                                    <i class="ph-fill ph-users-three"></i> Preenchido pela opinião dos leitores
+                                </span>
+                            </div>
+                            <select id="new-era" onchange="clearFieldAiHighlight('new-era', 'badge-ai-era')" class="w-full px-3.5 py-2 rounded-lg bg-paper border border-borderWarm text-sm focus:outline-none focus:border-amberClassic transition-all">
+                                <option value="antiguidade">Antiguidade e Raízes Clássicas</option>
+                                <option value="moderna">Era Moderna e Revoluções</option>
+                                <option value="contemporanea">Mundo Contemporâneo (Séc. XX e XXI)</option>
+                                <option value="atemporal">Atemporal / Universal</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <label class="block text-xs font-semibold text-ink">Objetivo Principal da Leitura</label>
+                                <span id="badge-ai-goal" class="hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amberLight text-amberClassic border border-amberClassic/30">
+                                    <i class="ph-fill ph-users-three"></i> Preenchido pela opinião dos leitores
+                                </span>
+                            </div>
+                            <select id="new-goal" onchange="clearFieldAiHighlight('new-goal', 'badge-ai-goal')" class="w-full px-3.5 py-2 rounded-lg bg-paper border border-borderWarm text-sm focus:outline-none focus:border-amberClassic transition-all">
+                                <option value="poder">Entender o poder, as leis e a sociedade</option>
+                                <option value="raizes">Compreender as raízes históricas e humanas</option>
+                                <option value="sentido">Refletir sobre a mente, a moral e o sentido da vida</option>
+                                <option value="estetica">Apreciar narrativas, arte, biografias ou o sagrado</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-ink mb-1">Ritmo de Leitura (Alinhado ao Quiz)</label>
+                            <select id="new-pace" onchange="syncPaceToPages()" class="w-full px-3.5 py-2 rounded-lg bg-paper border border-borderWarm text-sm focus:outline-none focus:border-amberClassic">
+                                <option value="curto">Leitura rápida e direta (até 250 páginas)</option>
+                                <option value="medio" selected>Fôlego médio (250 a 450 páginas)</option>
+                                <option value="longo">Imersão profunda (acima de 450 páginas)</option>
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-ink mb-1">Link Direto do WhatsApp (Opcional)</label>
+                            <input type="url" id="new-whatsapp" placeholder="https://wa.me/55..." class="w-full px-3.5 py-2 rounded-lg bg-paper border border-borderWarm text-sm focus:outline-none focus:border-amberClassic">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-ink mb-1">Sinopse / Descrição Curatorial *</label>
+                            <textarea id="new-synopsis" required rows="3" placeholder="Descreva brevemente o livro e por que vale a pena lê-lo..." class="w-full px-3.5 py-2 rounded-lg bg-paper border border-borderWarm text-sm focus:outline-none focus:border-amberClassic"></textarea>
+                        </div>
+
+                        <div class="sm:col-span-2 flex justify-end">
+                            <button id="btn-submit-book" type="submit" class="px-5 py-2.5 rounded-xl bg-ink hover:bg-burgundy text-white text-sm font-medium transition-colors flex items-center gap-2">
+                                <i class="ph-bold ph-cloud-arrow-up"></i>
+                                <span id="btn-submit-book-label">Salvar no Banco de Dados</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lista dos Livros Atualmente Cadastrados + Busca, Filtro e Backup -->
+                <div>
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+                        <h4 class="font-serif text-lg font-bold text-ink">Livros no Acervo (<span id="modal-book-count">0</span>)</h4>
+                        
+                        <div class="flex flex-wrap items-center gap-2">
+                            <!-- Busca rápida -->
+                            <div class="relative">
+                                <i class="ph ph-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-inkMuted text-xs"></i>
+                                <input type="text" id="search-catalog-input" oninput="renderCatalogList()" placeholder="Buscar título ou autor..." class="pl-7 pr-3 py-1.5 rounded-lg bg-white border border-borderWarm text-xs text-ink focus:outline-none focus:border-amberClassic w-44">
+                            </div>
+
+                            <!-- Filtro de Categoria -->
+                            <select id="filter-catalog-category" onchange="renderCatalogList()" class="px-2.5 py-1.5 rounded-lg bg-white border border-borderWarm text-xs font-medium text-ink focus:outline-none focus:border-amberClassic">
+                                <option value="todas">Todas as 16 áreas</option>
+                                <option value="politica">Política</option>
+                                <option value="historia">História</option>
+                                <option value="filosofia">Filosofia</option>
+                                <option value="religiao">Religião</option>
+                                <option value="sociologia">Sociologia</option>
+                                <option value="direito">Direito</option>
+                                <option value="pedagogia">Pedagogia</option>
+                                <option value="literatura">Literatura</option>
+                                <option value="romance">Romance</option>
+                                <option value="poesia">Poesia</option>
+                                <option value="saude">Saúde</option>
+                                <option value="psicologia">Psicologia</option>
+                                <option value="auto-ajuda">Auto-Ajuda</option>
+                                <option value="biografia">Biografia</option>
+                                <option value="artes">Artes</option>
+                                <option value="hqs">HQ's</option>
+                            </select>
+
+                            <!-- Backup JSON Exportar / Importar -->
+                            <button onclick="exportCatalogJSON()" title="Baixar cópia de segurança (JSON)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-paperDark border border-borderWarm text-xs font-medium text-ink inline-flex items-center gap-1">
+                                <i class="ph ph-download-simple text-amberClassic"></i>
+                                <span>Exportar</span>
+                            </button>
+                            <label title="Importar arquivo JSON de backup" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-white hover:bg-paperDark border border-borderWarm text-xs font-medium text-ink inline-flex items-center gap-1">
+                                <i class="ph ph-upload-simple text-amberClassic"></i>
+                                <span>Importar</span>
+                                <input type="file" id="import-json-input" accept=".json" onchange="importCatalogJSON(event)" class="hidden">
+                            </label>
+
+                            <!-- Restaurar Exemplos Iniciais com confirmação inline -->
+                            <button id="btn-restore-default" onclick="requestRestoreDefault()" class="px-2.5 py-1.5 rounded-lg text-xs text-burgundy hover:bg-burgundyLight/40 font-medium whitespace-nowrap transition-colors">
+                                Restaurar exemplos
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="catalog-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de Notificação Discreta (Substitui alert()) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden bg-ink text-paper px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2.5 fade-in">
+        <i class="ph-fill ph-check-circle text-amber-400 text-lg"></i>
+        <span id="toast-message">Ação realizada!</span>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- LÓGICA DA APLICAÇÃO, FIREBASE FIRESTORE & CURADORIA          -->
+    <!-- ============================================================ -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuração do Ambiente Firebase
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'acervo-pensamento-default';
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isCloudConnected = false;
+        let hasSeededInitialBooks = false;
+
+        /**
+         * 1. CATÁLOGO INICIAL PRÉ-CADASTRADO (28 OBRAS CURADAS NAS 16 ÁREAS)
+         * Usado automaticamente para popular o banco de dados na primeira execução se estiver vazio.
+         */
+        const DEFAULT_BOOKS = [
+            // --- 1. POLÍTICA ---
+            {
+                id: 'pol-1',
+                title: 'O Príncipe',
+                author: 'Nicolau Maquiavel',
+                category: 'politica',
+                style: 'tratado',
+                goal: 'poder',
+                era: 'moderna',
+                pages: 176,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#7F1D1D',
+                synopsis: 'Escrito no século XVI, este manual realista sobre a conquista e a manutenção do poder rompeu com a moral idealista e fundou a ciência política moderna.'
+            },
+            {
+                id: 'pol-2',
+                title: 'A Democracia na América',
+                author: 'Alexis de Tocqueville',
+                category: 'politica',
+                style: 'analise',
+                goal: 'raizes',
+                era: 'moderna',
+                pages: 560,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#1E3A5F',
+                synopsis: 'Uma investigação magistral sobre como a igualdade de condições molda as instituições, os costumes e os riscos de tirania da maioria nas sociedades democráticas.'
+            },
+            {
+                id: 'pol-3',
+                title: 'As Origens do Totalitarismo',
+                author: 'Hannah Arendt',
+                category: 'politica',
+                style: 'tratado',
+                goal: 'poder',
+                era: 'contemporanea',
+                pages: 688,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#292524',
+                synopsis: 'Um estudo indispensável sobre o antissemitismo, o imperialismo e os mecanismos psicológicos e sociais que permitiram a ascensão dos regimes totalitários no século XX.'
+            },
+            {
+                id: 'pol-4',
+                title: 'O Espírito das Leis',
+                author: 'Montesquieu',
+                category: 'politica',
+                style: 'tratado',
+                goal: 'raizes',
+                era: 'moderna',
+                pages: 752,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#78350F',
+                synopsis: 'Obra fundamental do Iluminismo onde Montesquieu formula a teoria da separação dos três poderes, base das constituições e estados de direito modernos.'
+            },
+
+            // --- 2. HISTÓRIA ---
+            {
+                id: 'his-1',
+                title: 'Sapiens: Uma Breve História da Humanidade',
+                author: 'Yuval Noah Harari',
+                category: 'historia',
+                style: 'introducao',
+                goal: 'raizes',
+                era: 'atemporal',
+                pages: 464,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#B45309',
+                synopsis: 'Uma narrativa envolvente que percorre desde a Revolução Cognitiva até a era tecnológica, explicando como ficções compartilhadas permitiram ao Homo sapiens dominar o planeta.'
+            },
+            {
+                id: 'his-2',
+                title: 'História da Guerra do Peloponeso',
+                author: 'Tucídides',
+                category: 'historia',
+                style: 'analise',
+                goal: 'poder',
+                era: 'antiguidade',
+                pages: 584,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#3F3F46',
+                synopsis: 'O relato rigoroso do conflito entre Atenas e Esparta. Mais do que crônica militar, é uma lição eterna sobre natureza humana, diplomacia, medo e ambição.'
+            },
+            {
+                id: 'his-3',
+                title: 'Era dos Extremos: O Breve Século XX',
+                author: 'Eric Hobsbawm',
+                category: 'historia',
+                style: 'analise',
+                goal: 'raizes',
+                era: 'contemporanea',
+                pages: 632,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#881337',
+                synopsis: 'Uma síntese panorâmica brilhante das grandes guerras, revoluções, crises econômicas e transformações culturais que definiram o mundo entre 1914 e 1991.'
+            },
+            {
+                id: 'his-4',
+                title: 'Raízes do Brasil',
+                author: 'Sérgio Buarque de Holanda',
+                category: 'historia',
+                style: 'introducao',
+                goal: 'raizes',
+                era: 'moderna',
+                pages: 224,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#14532D',
+                synopsis: 'Clássico essencial para compreender a formação cultural e social brasileira, apresentando o célebre conceito do "homem cordial" e nossa herança ibérica.'
+            },
+
+            // --- 3. FILOSOFIA ---
+            {
+                id: 'fil-1',
+                title: 'Meditações',
+                author: 'Marco Aurélio',
+                category: 'filosofia',
+                style: 'contemporaneo',
+                goal: 'sentido',
+                era: 'antiguidade',
+                pages: 160,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#1E1B18',
+                synopsis: 'Os diários íntimos do imperador romano Marco Aurélio. Um guia prático e sereno de filosofia estoica sobre autocontrole, dever, resiliência e serenidade diante do caos.'
+            },
+            {
+                id: 'fil-2',
+                title: 'A República',
+                author: 'Platão',
+                category: 'filosofia',
+                style: 'tratado',
+                goal: 'sentido',
+                era: 'antiguidade',
+                pages: 416,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#1E3A8A',
+                synopsis: 'Através dos diálogos de Sócrates, Platão investiga o que é a justiça, idealiza a cidade perfeita e apresenta a célebre Alegoria da Caverna.'
+            },
+            {
+                id: 'fil-3',
+                title: 'Assim Falou Zaratustra',
+                author: 'Friedrich Nietzsche',
+                category: 'filosofia',
+                style: 'tratado',
+                goal: 'sentido',
+                era: 'moderna',
+                pages: 368,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#7F1D1D',
+                synopsis: 'Uma obra poética e filosófica arrebatadora que desafia os valores tradicionais da moralidade e propõe a superação de si mesmo e a afirmação da vida.'
+            },
+            {
+                id: 'fil-4',
+                title: 'Ética a Nicômaco',
+                author: 'Aristóteles',
+                category: 'filosofia',
+                style: 'analise',
+                goal: 'sentido',
+                era: 'antiguidade',
+                pages: 320,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#713F12',
+                synopsis: 'O tratado fundador da ética ocidental, onde Aristóteles investiga o que constitui a verdadeira felicidade (eudaimonia) e o papel das virtudes como o justo meio.'
+            },
+
+            // --- 4. RELIGIÃO ---
+            {
+                id: 'rel-1',
+                title: 'Confissões',
+                author: 'Santo Agostinho',
+                category: 'religiao',
+                style: 'tratado',
+                goal: 'estetica',
+                era: 'antiguidade',
+                pages: 416,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#581C87',
+                synopsis: 'Uma das primeiras e mais profundas autobiografias espirituais da humanidade, unindo filosofia, psicologia da alma, tempo, memória e a busca inquieta por Deus.'
+            },
+            {
+                id: 'rel-2',
+                title: 'O Sagrado e o Profano',
+                author: 'Mircea Eliade',
+                category: 'religiao',
+                style: 'introducao',
+                goal: 'estetica',
+                era: 'atemporal',
+                pages: 192,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#92400E',
+                synopsis: 'Uma introdução fascinante à história das religiões, revelando como o ser humano religioso percebe o espaço, o tempo, os mitos e os símbolos do sagrado.'
+            },
+            {
+                id: 'rel-3',
+                title: 'As Variedades da Experiência Religiosa',
+                author: 'William James',
+                category: 'religiao',
+                style: 'analise',
+                goal: 'sentido',
+                era: 'contemporanea',
+                pages: 480,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#0F766E',
+                synopsis: 'Um clássico da psicologia e filosofia da religião que analisa com rigor e empatia os relatos de conversão, misticismo e vivência espiritual íntima.'
+            },
+            {
+                id: 'rel-4',
+                title: 'Cristianismo Puro e Simples',
+                author: 'C.S. Lewis',
+                category: 'religiao',
+                style: 'contemporaneo',
+                goal: 'estetica',
+                era: 'contemporanea',
+                pages: 288,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#1E293B',
+                synopsis: 'Com clareza lógica e linguagem acessível, C.S. Lewis apresenta os fundamentos racionais e morais da fé cristã para leitores céticos ou curiosos.'
+            },
+
+            // --- 5. SOCIOLOGIA ---
+            {
+                id: 'soc-1',
+                title: 'A Ética Protestante e o Espírito do Capitalismo',
+                author: 'Max Weber',
+                category: 'sociologia',
+                style: 'analise',
+                goal: 'poder',
+                era: 'moderna',
+                pages: 336,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#374151',
+                synopsis: 'Obra fundadora da sociologia moderna que investiga como valores religiosos e culturais influenciaram o desenvolvimento econômico e o racionalismo ocidental.'
+            },
+            {
+                id: 'soc-2',
+                title: 'Modernidade Líquida',
+                author: 'Zygmunt Bauman',
+                category: 'sociologia',
+                style: 'contemporaneo',
+                goal: 'raizes',
+                era: 'contemporanea',
+                pages: 256,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#0369A1',
+                synopsis: 'Uma análise incisiva sobre a fragilidade dos laços humanos, o consumo e as transformações nas relações de trabalho e identidade no mundo contemporâneo.'
+            },
+
+            // --- 6. DIREITO ---
+            {
+                id: 'dir-1',
+                title: 'Dos Delitos e das Penas',
+                author: 'Cesare Beccaria',
+                category: 'direito',
+                style: 'tratado',
+                goal: 'poder',
+                era: 'moderna',
+                pages: 160,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#7F1D1D',
+                synopsis: 'Um marco do Direito Penal humanitário que combateu a tortura e a pena de morte, defendendo a proporcionalidade das penas e o império da lei.'
+            },
+            {
+                id: 'dir-2',
+                title: 'O Caso dos Exploradores de Cavernas',
+                author: 'Lon L. Fuller',
+                category: 'direito',
+                style: 'introducao',
+                goal: 'poder',
+                era: 'contemporanea',
+                pages: 96,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#1E3A5F',
+                synopsis: 'Através de um dilema jurídico fictício brilhante, o livro expõe as grandes correntes da filosofia do direito sobre justiça, moral e interpretação das leis.'
+            },
+
+            // --- 7. PEDAGOGIA ---
+            {
+                id: 'ped-1',
+                title: 'Pedagogia da Autonomia',
+                author: 'Paulo Freire',
+                category: 'pedagogia',
+                style: 'contemporaneo',
+                goal: 'raizes',
+                era: 'contemporanea',
+                pages: 144,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#15803D',
+                synopsis: 'Um guia essencial para educadores e leitores interessados na formação humana, destacando o respeito aos saberes do educando, o diálogo e o pensamento crítico.'
+            },
+
+            // --- 8. LITERATURA ---
+            {
+                id: 'lit-1',
+                title: 'Memórias Póstumas de Brás Cubas',
+                author: 'Machado de Assis',
+                category: 'literatura',
+                style: 'analise',
+                goal: 'estetica',
+                era: 'moderna',
+                pages: 320,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#292524',
+                synopsis: 'Narrado por um defunto-autor com ironia inigualável, este marco da literatura brasileira disseca as hipocrisias sociais e os caprichos da natureza humana.'
+            },
+
+            // --- 9. ROMANCE ---
+            {
+                id: 'rom-1',
+                title: 'Crime e Castigo',
+                author: 'Fiódor Dostoiévski',
+                category: 'romance',
+                style: 'tratado',
+                goal: 'sentido',
+                era: 'moderna',
+                pages: 592,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#7F1D1D',
+                synopsis: 'Um mergulho psicológico arrebatador na mente de Raskólnikov, explorando culpa, redenção, moralidade e os limites da razão humana.'
+            },
+
+            // --- 10. POESIA ---
+            {
+                id: 'poe-1',
+                title: 'Alguma Poesia',
+                author: 'Carlos Drummond de Andrade',
+                category: 'poesia',
+                style: 'introducao',
+                goal: 'estetica',
+                era: 'contemporanea',
+                pages: 128,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#92400E',
+                synopsis: 'A obra de estreia de Drummond que renovou a poesia brasileira com lirismo cotidiano, humor sutil e profunda sensibilidade diante da existência.'
+            },
+
+            // --- 11. SAÚDE ---
+            {
+                id: 'sau-1',
+                title: 'Por Que Nós Dormimos',
+                author: 'Matthew Walker',
+                category: 'saude',
+                style: 'introducao',
+                goal: 'sentido',
+                era: 'contemporanea',
+                pages: 400,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#1E3A8A',
+                synopsis: 'Baseado em décadas de pesquisa neurocientífica, revela como o sono impacta diretamente a memória, a imunidade, o equilíbrio emocional e a longevidade.'
+            },
+
+            // --- 12. PSICOLOGIA ---
+            {
+                id: 'psi-1',
+                title: 'O Homem e Seus Símbolos',
+                author: 'Carl G. Jung',
+                category: 'psicologia',
+                style: 'introducao',
+                goal: 'sentido',
+                era: 'contemporanea',
+                pages: 448,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#4C1D95',
+                synopsis: 'Escrito para o público geral, Jung explica a linguagem dos sonhos, o inconsciente coletivo e os arquétipos que moldam a psique humana.'
+            },
+
+            // --- 13. AUTO-AJUDA ---
+            {
+                id: 'aut-1',
+                title: 'Hábitos Atômicos',
+                author: 'James Clear',
+                category: 'auto-ajuda',
+                style: 'contemporaneo',
+                goal: 'sentido',
+                era: 'contemporanea',
+                pages: 320,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#B45309',
+                synopsis: 'Um método prático e baseado em evidências comportamentais para construir bons hábitos, abandonar padrões nocivos e alcançar melhorias consistentes todos os dias.'
+            },
+
+            // --- 14. BIOGRAFIA ---
+            {
+                id: 'bio-1',
+                title: 'O Mundo de Ontem: Recordações de um Europeu',
+                author: 'Stefan Zweig',
+                category: 'biografia',
+                style: 'analise',
+                goal: 'raizes',
+                era: 'contemporanea',
+                pages: 480,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#78350F',
+                synopsis: 'O relato autobiográfico comovente de um dos maiores escritores do século XX, testemunhando o esplendor cultural de Viena e o colapso da Europa entre guerras.'
+            },
+
+            // --- 15. ARTES ---
+            {
+                id: 'art-1',
+                title: 'A História da Arte',
+                author: 'E. H. Gombrich',
+                category: 'artes',
+                style: 'introducao',
+                goal: 'estetica',
+                era: 'atemporal',
+                pages: 688,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#881337',
+                synopsis: 'A introdução mais célebre e acessível à história visual da humanidade, das pinturas rupestres às vanguardas modernas, explicando o olhar dos grandes mestres.'
+            },
+
+            // --- 16. HQ'S ---
+            {
+                id: 'hqs-1',
+                title: 'Maus: A História de um Sobrevivente',
+                author: 'Art Spiegelman',
+                category: 'hqs',
+                style: 'analise',
+                goal: 'raizes',
+                era: 'contemporanea',
+                pages: 296,
+                price: '',
+                whatsappUrl: '',
+                coverColor: '#1E1B18',
+                synopsis: 'Vencedora do Prêmio Pulitzer, esta obra-prima dos quadrinhos narra a história real da sobrevivência ao Holocausto através de uma narrativa gráfica inesquecível.'
+            }
+        ];
+
+        const COVER_PALETTE = {
+            politica: '#7F1D1D',
+            historia: '#B45309',
+            filosofia: '#1E1B18',
+            religiao: '#581C87',
+            sociologia: '#374151',
+            direito: '#1E3A5F',
+            pedagogia: '#15803D',
+            literatura: '#292524',
+            romance: '#9F1239',
+            poesia: '#92400E',
+            saude: '#1E3A8A',
+            psicologia: '#4C1D95',
+            'auto-ajuda': '#B45309',
+            biografia: '#78350F',
+            artes: '#881337',
+            hqs: '#1E1B18'
+        };
+
+        /**
+         * 2. CONFIGURAÇÃO DAS 5 PERGUNTAS DO QUIZ
+         */
+        const QUIZ_QUESTIONS = [
+            {
+                id: 'category',
+                title: 'Qual tema mais desperta o seu interesse no momento?',
+                subtitle: 'Selecione uma das 16 áreas do nosso catálogo para iniciar a curadoria.',
+                layout: 'grid-16',
+                options: [
+                    { value: 'politica', label: 'Política', icon: 'ph-bank' },
+                    { value: 'historia', label: 'História', icon: 'ph-scroll' },
+                    { value: 'filosofia', label: 'Filosofia', icon: 'ph-lightbulb' },
+                    { value: 'religiao', label: 'Religião', icon: 'ph-sun-horizon' },
+                    { value: 'sociologia', label: 'Sociologia', icon: 'ph-users-three' },
+                    { value: 'direito', label: 'Direito', icon: 'ph-scales' },
+                    { value: 'pedagogia', label: 'Pedagogia', icon: 'ph-chalkboard-teacher' },
+                    { value: 'literatura', label: 'Literatura', icon: 'ph-book-bookmark' },
+                    { value: 'romance', label: 'Romance', icon: 'ph-heart' },
+                    { value: 'poesia', label: 'Poesia', icon: 'ph-feather' },
+                    { value: 'saude', label: 'Saúde', icon: 'ph-heartbeat' },
+                    { value: 'psicologia', label: 'Psicologia', icon: 'ph-brain' },
+                    { value: 'auto-ajuda', label: 'Auto-Ajuda', icon: 'ph-compass' },
+                    { value: 'biografia', label: 'Biografia', icon: 'ph-user-circle' },
+                    { value: 'artes', label: 'Artes', icon: 'ph-palette' },
+                    { value: 'hqs', label: "HQ's", icon: 'ph-chat-teardrop-dots' }
+                ]
+            },
+            {
+                id: 'style',
+                title: 'Que estilo de leitura você prefere neste momento?',
+                subtitle: 'Isso nos ajuda a calibrar a densidade e a linguagem da obra.',
+                options: [
+                    { value: 'introducao', label: 'Uma introdução acessível e envolvente', desc: 'Texto fluido, claro e ótimo para abrir horizontes.', icon: 'ph-feather' },
+                    { value: 'analise', label: 'Uma análise detalhada e aprofundada', desc: 'Investigação rigorosa de contextos, causas e nuances.', icon: 'ph-magnifying-glass' },
+                    { value: 'tratado', label: 'Uma obra clássica, densa e marcante', desc: 'Textos fundadores que exigem atenção e reflexão pausada.', icon: 'ph-columns' },
+                    { value: 'contemporaneo', label: 'Uma reflexão prática e aplicável à vida', desc: 'Ideias que dialogam diretamente com nossos dilemas diários.', icon: 'ph-compass' }
+                ]
+            },
+            {
+                id: 'goal',
+                title: 'Qual é o seu principal objetivo com esta leitura?',
+                subtitle: 'O que você espera extrair ao fechar a última página?',
+                options: [
+                    { value: 'poder', label: 'Entender o poder, as leis e a sociedade', desc: 'Como instituições, normas e forças sociais operam.', icon: 'ph-chess-knight' },
+                    { value: 'raizes', label: 'Compreender as raízes históricas e humanas', desc: 'Como chegamos até aqui e o que moldou nossa cultura.', icon: 'ph-tree-structure' },
+                    { value: 'sentido', label: 'Refletir sobre a mente, a moral e o sentido da vida', desc: 'Buscar autoconhecimento, saúde, equilíbrio e sabedoria.', icon: 'ph-scales' },
+                    { value: 'estetica', label: 'Apreciar narrativas, arte, biografias ou o sagrado', desc: 'Vivenciar a beleza literária, estética ou espiritual.', icon: 'ph-sparkle' }
+                ]
+            },
+            {
+                id: 'era',
+                title: 'Qual época ou recorte temporal mais te atrai?',
+                subtitle: 'Selecione o horizonte histórico de sua preferência.',
+                options: [
+                    { value: 'antiguidade', label: 'Antiguidade e Raízes Clássicas', desc: 'Grécia, Roma e os primeiros séculos da nossa era.', icon: 'ph-bank' },
+                    { value: 'moderna', label: 'Era Moderna e Revoluções', desc: 'Do Renascimento ao século XIX e os grandes clássicos.', icon: 'ph-hourglass-medium' },
+                    { value: 'contemporanea', label: 'Mundo Contemporâneo (Séc. XX e XXI)', desc: 'Os dilemas, descobertas e obras da era recente.', icon: 'ph-globe-hemisphere-west' },
+                    { value: 'atemporal', label: 'Atemporal / Universal', desc: 'Obras que atravessam eras e falam da condição humana.', icon: 'ph-infinity' }
+                ]
+            },
+            {
+                id: 'pace',
+                title: 'Qual ritmo e extensão de livro combinam com sua rotina?',
+                subtitle: 'Considere o tempo que você tem disponível para ler nas próximas semanas.',
+                options: [
+                    { value: 'curto', label: 'Leitura rápida e direta (até 250 páginas)', desc: 'Ideal para ler em poucos dias e absorver ideias essenciais.', icon: 'ph-lightning' },
+                    { value: 'medio', label: 'Fôlego médio (250 a 450 páginas)', desc: 'Equilíbrio perfeito entre profundidade e fluidez.', icon: 'ph-book-open' },
+                    { value: 'longo', label: 'Imersão profunda (acima de 450 páginas)', desc: 'Para mergulhar de cabeça em uma grande obra de referência.', icon: 'ph-books' }
+                ]
+            }
+        ];
+
+        const CATEGORY_LABELS = {
+            politica: 'Política',
+            historia: 'História',
+            filosofia: 'Filosofia',
+            religiao: 'Religião',
+            sociologia: 'Sociologia',
+            direito: 'Direito',
+            pedagogia: 'Pedagogia',
+            literatura: 'Literatura',
+            romance: 'Romance',
+            poesia: 'Poesia',
+            saude: 'Saúde',
+            psicologia: 'Psicologia',
+            'auto-ajuda': 'Auto-Ajuda',
+            biografia: 'Biografia',
+            artes: 'Artes',
+            hqs: "HQ's"
+        };
+
+        const ERA_LABELS = {
+            antiguidade: 'Antiguidade Clássica',
+            moderna: 'Era Moderna',
+            contemporanea: 'Mundo Contemporâneo',
+            atemporal: 'Atemporal / Universal'
+        };
+
+        // Estado da Aplicação
+        let booksCatalog = [...DEFAULT_BOOKS];
+        let currentQuestionIndex = 0;
+        let userAnswers = {};
+        let currentRecommendedBook = null;
+        let alternativeBooks = [];
+        let confirmRestoreTimeout = null;
+
+        // Controle de PIN Administrativo
+        let adminPinHash = localStorage.getItem('acervo_admin_pin') || '';
+        let isAdminUnlocked = !adminPinHash;
+
+        // Controle do Disparo Automático da IA após Título e Autor(a)
+        let autoFillDebounceTimer = null;
+        let lastAutoAnalyzedPair = '';
+        let isAutoFillRunning = false;
+
+        /**
+         * Inicialização do Firebase Firestore e Sincronização em Tempo Real
+         */
+// ... existing code ... -->
+        window.startEditBook = function(bookId) {
+            const book = booksCatalog.find(b => b.id === bookId);
+            if (!book) return;
+
+            clearTimeout(autoFillDebounceTimer);
+            lastAutoAnalyzedPair = `${(book.title || '').trim().toLowerCase()}::${(book.author || '').trim().toLowerCase()}`;
+            clearAllAiHighlights();
+
+            document.getElementById('edit-book-id').value = book.id;
+            document.getElementById('new-title').value = book.title || '';
+            document.getElementById('new-author').value = book.author || '';
+            document.getElementById('new-category').value = book.category || 'politica';
+            const pagesVal = book.pages || 250;
+            document.getElementById('new-pages').value = pagesVal;
+            document.getElementById('new-pace').value = pagesVal <= 250 ? 'curto' : (pagesVal <= 450 ? 'medio' : 'longo');
+            document.getElementById('new-price').value = book.price || '';
+            document.getElementById('new-style').value = book.style || 'introducao';
+            document.getElementById('new-era').value = book.era || 'atemporal';
+            document.getElementById('new-goal').value = book.goal || 'raizes';
+            document.getElementById('new-whatsapp').value = book.whatsappUrl || '';
+            document.getElementById('new-synopsis').value = book.synopsis || '';
+
+            const receptionCard = document.getElementById('ai-reception-card');
+            if (book.readerReception) {
+                document.getElementById('ai-reception-summary').textContent = book.readerReception;
+                document.getElementById('ai-pace-badge').textContent = `Ritmo: ${pagesVal <= 250 ? 'Rápido (até 250 pág.)' : (pagesVal <= 450 ? 'Médio (250–450 pág.)' : 'Imersão (450+ pág.)')}`;
+                document.getElementById('ai-reader-profile-badge').textContent = book.readerProfile ? `Perfil: ${book.readerProfile}` : 'Perfil Curado';
+                document.getElementById('ai-sources-container').classList.add('hidden');
+                receptionCard.classList.remove('hidden');
+            } else {
+                receptionCard.classList.add('hidden');
+            }
+
+            document.getElementById('form-heading').innerHTML = `
+                <i class="ph-fill ph-pencil-simple text-amberClassic"></i>
+                <span>Editando: ${book.title}</span>
+            `;
+            document.getElementById('btn-submit-book-label').textContent = 'Salvar Alterações';
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+
+            document.getElementById('book-form-wrapper').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+
+        window.cancelEditMode = function() {
+            clearTimeout(autoFillDebounceTimer);
+            lastAutoAnalyzedPair = '';
+            clearAllAiHighlights();
+
+            document.getElementById('edit-book-id').value = '';
+            document.getElementById('add-book-form').reset();
+            document.getElementById('toggle-auto-ai').checked = true;
+            document.getElementById('ai-helper-status').textContent = 'Preencha Título e Autor(a) acima: a pesquisa na web iniciará automaticamente para preencher Estilo, Época e Objetivo.';
+            document.getElementById('ai-reception-card').classList.add('hidden');
+            document.getElementById('form-heading').innerHTML = `
+                <i class="ph-fill ph-plus-circle text-amberClassic"></i>
+                <span>Cadastrar Novo Livro no Banco de Dados</span>
+            `;
+            document.getElementById('btn-submit-book-label').textContent = 'Salvar no Banco de Dados';
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+        };
+
+        /**
+         * Destaque visual nos campos preenchidos pela opinião dos leitores
+         */
+        function highlightAiPopulatedFields() {
+            const targets = [
+                { fieldId: 'new-style', badgeId: 'badge-ai-style' },
+                { fieldId: 'new-era', badgeId: 'badge-ai-era' },
+                { fieldId: 'new-goal', badgeId: 'badge-ai-goal' }
+            ];
+            targets.forEach(({ fieldId, badgeId }) => {
+                const field = document.getElementById(fieldId);
+                const badge = document.getElementById(badgeId);
+                if (field) {
+                    field.classList.remove('border-borderWarm', 'bg-paper');
+                    field.classList.add('border-amberClassic', 'bg-amberLight/25', 'ring-1', 'ring-amberClassic/40');
+                }
+                if (badge) {
+                    badge.classList.remove('hidden');
+                }
+            });
+        }
+
+        window.clearFieldAiHighlight = function(fieldId, badgeId) {
+            const field = document.getElementById(fieldId);
+            const badge = document.getElementById(badgeId);
+            if (field) {
+                field.classList.remove('border-amberClassic', 'bg-amberLight/25', 'ring-1', 'ring-amberClassic/40');
+                field.classList.add('border-borderWarm', 'bg-paper');
+            }
+            if (badge) {
+                badge.classList.add('hidden');
+            }
+        };
+
+        function clearAllAiHighlights() {
+            clearFieldAiHighlight('new-style', 'badge-ai-style');
+            clearFieldAiHighlight('new-era', 'badge-ai-era');
+            clearFieldAiHighlight('new-goal', 'badge-ai-goal');
+        }
+
+        /**
+         * Gatilhos automáticos após o preenchimento de Título e Autor(a)
+         */
+        window.scheduleAutoFillOnInput = function() {
+            clearTimeout(autoFillDebounceTimer);
+            const autoToggle = document.getElementById('toggle-auto-ai');
+            if (!autoToggle || !autoToggle.checked) return;
+
+            const title = document.getElementById('new-title').value.trim();
+            const author = document.getElementById('new-author').value.trim();
+            const pairKey = `${title.toLowerCase()}::${author.toLowerCase()}`;
+
+            if (title.length >= 2 && author.length >= 2 && pairKey !== lastAutoAnalyzedPair) {
+                document.getElementById('ai-helper-status').textContent = `Aguardando breve pausa para pesquisar "${title}" de ${author} na web...`;
+                autoFillDebounceTimer = setTimeout(() => {
+                    window.triggerAutoFillIfReady();
+                }, 1200);
+            }
+        };
+
+        window.triggerAutoFillIfReady = function() {
+            clearTimeout(autoFillDebounceTimer);
+            const autoToggle = document.getElementById('toggle-auto-ai');
+            if (!autoToggle || !autoToggle.checked || isAutoFillRunning) return;
+            if (adminPinHash && !isAdminUnlocked) return;
+
+            const title = document.getElementById('new-title').value.trim();
+            const author = document.getElementById('new-author').value.trim();
+            const pairKey = `${title.toLowerCase()}::${author.toLowerCase()}`;
+
+            if (title.length >= 2 && author.length >= 2 && pairKey !== lastAutoAnalyzedPair) {
+                window.autoFillBookWithAI(false);
+            }
+        };
+
+        /**
+         * Sincroniza o seletor de Ritmo de Leitura com uma estimativa de páginas caso esteja vazio ou inconsistente
+         */
+        window.syncPaceToPages = function() {
+            const pace = document.getElementById('new-pace').value;
+            const pagesInput = document.getElementById('new-pages');
+            const currentPages = parseInt(pagesInput.value, 10) || 0;
+
+            if (pace === 'curto' && (currentPages === 0 || currentPages > 250)) {
+                pagesInput.value = 180;
+            } else if (pace === 'medio' && (currentPages <= 250 || currentPages > 450)) {
+                pagesInput.value = 340;
+            } else if (pace === 'longo' && currentPages <= 450) {
+                pagesInput.value = 540;
+            }
+        };
+
+        // Mantém o seletor de ritmo sincronizado quando o livreiro digita o número de páginas manualmente
+        const newPagesInput = document.getElementById('new-pages');
+        if (newPagesInput) {
+            newPagesInput.addEventListener('input', function() {
+                const val = parseInt(this.value, 10);
+                if (!isNaN(val) && val > 0) {
+                    const paceSelect = document.getElementById('new-pace');
+                    if (paceSelect) {
+                        paceSelect.value = val <= 250 ? 'curto' : (val <= 450 ? 'medio' : 'longo');
+                    }
+                }
+            });
+        }
+        });
+
+        /**
+         * Curadoria Inteligente via Gemini API + Google Search Grounding
+         * Pesquisa na web a opinião dos leitores e preenche automaticamente todos os critérios do quiz.
+         */
+        window.autoFillBookWithAI = async function(isManualTrigger = true) {
+            if (adminPinHash && !isAdminUnlocked) {
+                if (isManualTrigger) showToast('Desbloqueie o PIN de administrador para usar a curadoria por IA.');
+                return;
+            }
+
+            if (isAutoFillRunning) return;
+
+            const title = document.getElementById('new-title').value.trim();
+            const author = document.getElementById('new-author').value.trim();
+
+            if (!title || !author) {
+                if (isManualTrigger) {
+                    showToast('Informe o Título e o Autor(a) do livro antes de consultar a IA.');
+                    if (!title) document.getElementById('new-title').focus();
+                    else document.getElementById('new-author').focus();
+                }
+                return;
+            }
+
+            const pairKey = `${title.toLowerCase()}::${author.toLowerCase()}`;
+            lastAutoAnalyzedPair = pairKey;
+            isAutoFillRunning = true;
+
+            const btn = document.getElementById('btn-ai-autofill');
+            const icon = document.getElementById('ai-btn-icon');
+            const label = document.getElementById('ai-btn-label');
+            const helperStatus = document.getElementById('ai-helper-status');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-80', 'cursor-wait');
+            icon.className = 'ph-bold ph-spinner-gap animate-spin text-base';
+            label.textContent = 'Pesquisando opinião dos leitores...';
+            helperStatus.textContent = `Consultando resenhas e avaliações na web sobre "${title}" (${author})...`;
+
+            const validCategories = ['politica', 'historia', 'filosofia', 'religiao', 'sociologia', 'direito', 'pedagogia', 'literatura', 'romance', 'poesia', 'saude', 'psicologia', 'auto-ajuda', 'biografia', 'artes', 'hqs'];
+            const validStyles = ['introducao', 'analise', 'tratado', 'contemporaneo'];
+            const validEras = ['antiguidade', 'moderna', 'contemporanea', 'atemporal'];
+            const validGoals = ['poder', 'raizes', 'sentido', 'estetica'];
+            const validPaces = ['curto', 'medio', 'longo'];
+
+            const systemPrompt = `Você é um curador literário sênior de uma livraria especializada. Sua tarefa é pesquisar na web a recepção crítica e a opinião real dos leitores (em plataformas como Skoob, Goodreads, Amazon, resenhas e debates) sobre o livro solicitado e classificar a obra nos critérios exatos do sistema de recomendação.
+
+Responda EXCLUSIVAMENTE com um objeto JSON válido (sem blocos markdown \`\`\`json, sem texto antes ou depois) contendo exatamente as seguintes chaves:
+- "category": uma das strings exatas: ${JSON.stringify(validCategories)}
+- "pages": número inteiro estimado de páginas da edição padrão em português (ex: 320)
+- "pace": uma das strings exatas baseadas na extensão: "curto" (até 250 pág.), "medio" (250 a 450 pág.) ou "longo" (acima de 450 pág.)
+- "style": uma das strings exatas baseadas exclusivamente na opinião dos leitores sobre a escrita/densidade:
+  * "introducao" (leitura acessível, fluida e envolvente)
+  * "analise" (análise detalhada, rigorosa e aprofundada)
+  * "tratado" (obra clássica, densa, estruturada e marcante)
+  * "contemporaneo" (reflexão prática e aplicável à vida cotidiana)
+- "era": uma das strings exatas:
+  * "antiguidade" (Antiguidade e Raízes Clássicas)
+  * "moderna" (Era Moderna e Revoluções, séc. XVI a XIX)
+  * "contemporanea" (Mundo Contemporâneo, séc. XX e XXI)
+  * "atemporal" (Atemporal / Universal)
+- "goal": uma das strings exatas baseadas no que os leitores mais extraem da obra:
+  * "poder" (entender o poder, as leis e a sociedade)
+  * "raizes" (compreender as raízes históricas e humanas)
+  * "sentido" (refletir sobre a mente, a moral e o sentido da vida)
+  * "estetica" (apreciar narrativas, arte, biografias ou o sagrado)
+- "synopsis": descrição curatorial atraente em português (2 a 3 frases) incorporando o tema central e por que os leitores costumam valorizar ou se conectar com a obra.
+- "readerReception": síntese objetiva em português (2 a 3 frases) do que os leitores mais elogiam, criticam ou destacam sobre a experiência de leitura deste livro na web.
+- "readerProfile": frase curta descrevendo o perfil de leitor que mais recomenda este livro (ex: "Leitores buscando fundamentos históricos com linguagem clara").`;
+
+            const userQuery = `Pesquise na web a recepção e opinião dos leitores (Skoob, Goodreads, Amazon, blogs literários) sobre o livro "${title}" de "${author}" e retorne a classificação curatorial em JSON.`;
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            try {
+                const result = await fetchWithExponentialBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const candidate = result.candidates?.[0];
+                const rawText = candidate?.content?.parts?.[0]?.text || '';
+
+                // Extrai o JSON mesmo que o modelo envolva em crases markdown
+                const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+                if (!jsonMatch) {
+                    throw new Error('Formato de resposta inválido da IA.');
+                }
+
+                const aiData = JSON.parse(jsonMatch[0]);
+
+                // Preenche e valida cada campo do formulário
+                if (validCategories.includes(aiData.category)) {
+                    document.getElementById('new-category').value = aiData.category;
+                }
+
+                const parsedPages = parseInt(aiData.pages, 10);
+                if (!isNaN(parsedPages) && parsedPages >= 10 && parsedPages <= 3000) {
+                    document.getElementById('new-pages').value = parsedPages;
+                }
+
+                const computedPace = validPaces.includes(aiData.pace)
+                    ? aiData.pace
+                    : (parsedPages <= 250 ? 'curto' : (parsedPages <= 450 ? 'medio' : 'longo'));
+                document.getElementById('new-pace').value = computedPace;
+
+                if (validStyles.includes(aiData.style)) {
+                    document.getElementById('new-style').value = aiData.style;
+                }
+                if (validEras.includes(aiData.era)) {
+                    document.getElementById('new-era').value = aiData.era;
+                }
+                if (validGoals.includes(aiData.goal)) {
+                    document.getElementById('new-goal').value = aiData.goal;
+                }
+                if (aiData.synopsis) {
+                    document.getElementById('new-synopsis').value = aiData.synopsis.trim();
+                }
+
+                // Destaca visualmente Estilo, Época e Objetivo Principal
+                highlightAiPopulatedFields();
+
+                // Exibe o card de Síntese da Recepção dos Leitores para validação do livreiro
+                const receptionCard = document.getElementById('ai-reception-card');
+                const receptionText = aiData.readerReception || 'Análise concluída com base nas resenhas e recepção crítica da obra.';
+                document.getElementById('ai-reception-summary').textContent = receptionText;
+                receptionCard.dataset.reception = receptionText;
+                receptionCard.dataset.profile = aiData.readerProfile || '';
+
+                const paceLabels = {
+                    curto: 'Ritmo: Leitura Rápida (até 250 pág.)',
+                    medio: 'Ritmo: Fôlego Médio (250–450 pág.)',
+                    longo: 'Ritmo: Imersão Profunda (450+ pág.)'
+                };
+                document.getElementById('ai-pace-badge').textContent = paceLabels[computedPace] || 'Ritmo Calibrado';
+                document.getElementById('ai-reader-profile-badge').textContent = aiData.readerProfile
+                    ? `Perfil: ${aiData.readerProfile}`
+                    : 'Perfil Validado pela Curadoria';
+
+                // Extrai fontes reais da pesquisa web (Google Search Grounding)
+                const sourcesContainer = document.getElementById('ai-sources-container');
+                const sourcesLinks = document.getElementById('ai-sources-links');
+                sourcesLinks.innerHTML = '';
+
+                const attributions = candidate?.groundingMetadata?.groundingAttributions || [];
+                const validSources = attributions
+                    .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
+                    .filter(s => s.uri && s.title)
+                    .slice(0, 3);
+
+                if (validSources.length > 0) {
+                    validSources.forEach(src => {
+                        const a = document.createElement('a');
+                        a.href = src.uri;
+                        a.target = '_blank';
+                        a.rel = 'noopener noreferrer';
+                        a.className = 'px-2 py-0.5 rounded bg-white hover:bg-paperDark border border-borderWarm text-amberClassic underline truncate max-w-[180px]';
+                        a.textContent = src.title;
+                        sourcesLinks.appendChild(a);
+                    });
+                    sourcesContainer.classList.remove('hidden');
+                } else {
+                    sourcesContainer.classList.add('hidden');
+                }
+
+                receptionCard.classList.remove('hidden');
+                helperStatus.textContent = `Análise concluída para "${title}"! Revise os campos destacados abaixo antes de salvar.`;
+                showToast('Estilo, Época e Objetivo preenchidos pela opinião dos leitores!');
+            } catch (error) {
+                console.error('Erro na curadoria por IA:', error);
+                lastAutoAnalyzedPair = '';
+                helperStatus.textContent = 'Não foi possível concluir a pesquisa automática. Clique no botão ao lado para tentar novamente ou preencha manualmente.';
+                if (isManualTrigger) {
+                    showToast('Não foi possível concluir a pesquisa agora. Tente novamente ou preencha manualmente.');
+                }
+            } finally {
+                isAutoFillRunning = false;
+                btn.disabled = false;
+                btn.classList.remove('opacity-80', 'cursor-wait');
+                icon.className = 'ph-fill ph-magic-wand text-base';
+                label.textContent = 'Pesquisar Opinião dos Leitores e Preencher';
+            }
+        };
+
+        /**
+         * Requisição com retentativa exponencial (1s, 2s, 4s) para estabilidade da API
+         */
+        async function fetchWithExponentialBackoff(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                const response = await fetch(url, options);
+                if (response.ok) {
+                    return await response.json();
+                }
+                if (attempt === maxRetries || (response.status !== 429 && response.status < 500)) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2;
+            }
+        }
+
+        window.handleSaveBook = async function(event) {
+            event.preventDefault();
+
+            if (adminPinHash && !isAdminUnlocked) {
+                showToast('Desbloqueie o PIN de administrador para salvar.');
+                return;
+            }
+
+            const editId = document.getElementById('edit-book-id').value.trim();
+            const title = document.getElementById('new-title').value.trim();
+            const author = document.getElementById('new-author').value.trim();
+            const category = document.getElementById('new-category').value;
+            const pages = parseInt(document.getElementById('new-pages').value, 10) || 250;
+            const pace = document.getElementById('new-pace').value;
+            const price = document.getElementById('new-price').value.trim();
+            const style = document.getElementById('new-style').value;
+            const era = document.getElementById('new-era').value;
+            const goal = document.getElementById('new-goal').value;
+            const whatsappUrl = document.getElementById('new-whatsapp').value.trim();
+            const synopsis = document.getElementById('new-synopsis').value.trim();
+
+            const receptionCard = document.getElementById('ai-reception-card');
+            const readerReception = receptionCard.dataset.reception || '';
+            const readerProfile = receptionCard.dataset.profile || '';
+
+            const bookId = editId || ('book-' + Date.now());
+            const existingBook = editId ? booksCatalog.find(b => b.id === editId) : null;
+
+            const bookData = {
+                id: bookId,
+                title,
+                author,
+                category,
+                style,
+                goal,
+                era,
+                pace,
+                pages,
+                price,
+                whatsappUrl,
+                coverColor: COVER_PALETTE[category] || '#1E1B18',
+                synopsis,
+                readerReception: readerReception || (existingBook?.readerReception || ''),
+                readerProfile: readerProfile || (existingBook?.readerProfile || ''),
+                createdAt: existingBook && existingBook.createdAt ? existingBook.createdAt : Date.now()
+            };
+
+            const submitBtn = document.getElementById('btn-submit-book');
+            submitBtn.disabled = true;
+
+            try {
+                if (db && currentUser) {
+                    const docRef = doc(getBooksCollectionRef(), bookId);
+                    await setDoc(docRef, bookData);
+                } else {
+                    if (editId) {
+                        booksCatalog = booksCatalog.map(b => b.id === editId ? bookData : b);
+                    } else {
+                        booksCatalog.unshift(bookData);
+                    }
+                    saveFallbackLocal();
+                    updateCatalogBadges();
+                    renderCatalogList();
+                }
+
+                cancelEditMode();
+                showToast(editId ? `"${title}" atualizado na nuvem!` : `"${title}" salvo no banco de dados!`);
+            } catch (error) {
+                console.error('Erro ao salvar livro:', error);
+                showToast('Erro ao salvar no banco de dados. Tente novamente.');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        };
+
+        window.deleteBook = async function(bookId) {
+            if (adminPinHash && !isAdminUnlocked) {
+                showToast('Desbloqueie o PIN de administrador para excluir.');
+                return;
+            }
+
+            if (booksCatalog.length <= 1) {
+                showToast('Mantenha pelo menos 1 livro cadastrado no catálogo.');
+                return;
+            }
+
+            try {
+                if (db && currentUser) {
+                    await deleteDoc(doc(getBooksCollectionRef(), bookId));
+                } else {
+                    booksCatalog = booksCatalog.filter(b => b.id !== bookId);
+                    saveFallbackLocal();
+                    updateCatalogBadges();
+                    renderCatalogList();
+                }
+                if (document.getElementById('edit-book-id').value === bookId) {
+                    cancelEditMode();
+                }
+                showToast('Livro removido do banco de dados.');
+            } catch (error) {
+                console.error('Erro ao remover livro:', error);
+                showToast('Não foi possível remover o livro.');
+            }
+        };
+
+        /**
+         * Restauração dos 28 livros de exemplo com confirmação em dois cliques (sem alert/confirm)
+         */
+        window.requestRestoreDefault = function() {
+            if (adminPinHash && !isAdminUnlocked) {
+                showToast('Desbloqueie o PIN de administrador primeiro.');
+                return;
+            }
+
+            const btn = document.getElementById('btn-restore-default');
+            if (btn.dataset.confirming === 'true') {
+                clearTimeout(confirmRestoreTimeout);
+                btn.dataset.confirming = 'false';
+                btn.textContent = 'Restaurar exemplos';
+                executeRestoreDefault();
+            } else {
+                btn.dataset.confirming = 'true';
+                btn.textContent = 'Clique p/ confirmar';
+                showToast('Clique novamente em "Clique p/ confirmar" para restaurar os 28 livros iniciais.');
+                confirmRestoreTimeout = setTimeout(() => {
+                    btn.dataset.confirming = 'false';
+                    btn.textContent = 'Restaurar exemplos';
+                }, 4000);
+            }
+        };
+
+        async function executeRestoreDefault() {
+            try {
+                if (db && currentUser) {
+                    setDbStatusBadge('syncing', 'Restaurando exemplos na nuvem...');
+                    const colRef = getBooksCollectionRef();
+                    const snap = await getDocs(colRef);
+                    for (const d of snap.docs) {
+                        await deleteDoc(d.ref);
+                    }
+                    await seedDefaultBooksToFirestore();
+                } else {
+                    booksCatalog = [...DEFAULT_BOOKS];
+                    saveFallbackLocal();
+                    updateCatalogBadges();
+                    renderCatalogList();
+                }
+                showToast('Catálogo inicial de 28 livros restaurado!');
+            } catch (error) {
+                console.error('Erro ao restaurar exemplos:', error);
+                showToast('Erro ao restaurar exemplos.');
+            }
+        }
+
+        /**
+         * Exportar e Importar Backup em JSON
+         */
+        window.exportCatalogJSON = function() {
+            const dataStr = JSON.stringify(booksCatalog, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `catalogo-livraria-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON baixado com sucesso!');
+        };
+
+        window.importCatalogJSON = function(event) {
+            if (adminPinHash && !isAdminUnlocked) {
+                showToast('Desbloqueie o PIN de administrador para importar.');
+                return;
+            }
+
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported) || imported.length === 0) {
+                        showToast('Arquivo JSON inválido ou vazio.');
+                        return;
+                    }
+
+                    if (db && currentUser) {
+                        setDbStatusBadge('syncing', 'Importando livros para a nuvem...');
+                        const colRef = getBooksCollectionRef();
+                        for (const item of imported) {
+                            if (item.title && item.author) {
+                                const id = item.id || ('imp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+                                await setDoc(doc(colRef, id), {
+                                    ...item,
+                                    id,
+                                    category: item.category || 'literatura',
+                                    pages: Number(item.pages) || 250,
+                                    coverColor: item.coverColor || COVER_PALETTE[item.category] || '#1E1B18',
+                                    createdAt: item.createdAt || Date.now()
+                                });
+                            }
+                        }
+                    } else {
+                        booksCatalog = imported;
+                        saveFallbackLocal();
+                        updateCatalogBadges();
+                        renderCatalogList();
+                    }
+                    showToast(`${imported.length} livros importados com sucesso!`);
+                } catch (err) {
+                    console.error('Erro ao importar JSON:', err);
+                    showToast('Erro ao ler o arquivo JSON.');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('hidden');
+
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3400);
+        }
+
+        // Inicia o banco de dados ao carregar a página
+        window.addEventListener('load', () => {
+            initCloudDatabase();
+        });
+    </script>
+</body>
+</html>
